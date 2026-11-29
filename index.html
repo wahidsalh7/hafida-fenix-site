@@ -1653,5 +1653,27 @@ const HF_PERMANENT_ARTICLES = [
   });
 })();
 </script>
+<script>
+/* HIDE_CLOUD_UPLOAD_BTN_V5 */
+(function(){
+  function hideCloudBtn(){
+    try{
+      document.querySelectorAll("button, a, span, div, label").forEach(function(el){
+        var t = (el.textContent || "").trim();
+        if(t.indexOf("الرفع للسحابة") !== -1 || t.indexOf("رفع السحابة") !== -1){
+          var target = el.closest("button") || el.closest("a") || el;
+          target.style.setProperty("display", "none", "important");
+        }
+      });
+    }catch(e){}
+  }
+  hideCloudBtn();
+  window.addEventListener("DOMContentLoaded", function(){
+    hideCloudBtn();
+    setTimeout(hideCloudBtn, 500);
+    setTimeout(hideCloudBtn, 1500);
+  });
+})();
+</script>
 </body>
 </html>
