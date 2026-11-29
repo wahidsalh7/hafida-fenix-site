@@ -542,7 +542,7 @@
             <button class="btn btn-soft btn-sm" onclick="closeAdmin()">إغلاق اللوحة</button>
           
     <div class="sb-adm" id="sbPaymentAdmin">
-      <strong>إعدادات الدفع للخدمات (25€)</strong>
+      <strong>إعدادات الدفع للخدمات (25€ / 50€)</strong>
       <div class="sb-f" style="margin-top:8px">
         <label for="adminPaypalLink">رابط أو بريد PayPal</label>
         <input id="adminPaypalLink" type="text" placeholder="https://paypal.me/..." />
@@ -765,7 +765,7 @@
         ]
       },
       services: [
-        { id: "hs1", tag: "الهجرة والأجانب • Extranjería", title: "استشارات ومرافقة شؤون الهجرة والأجانب", desc: "توجيه ومرافقة إدارية واستشارية حول إجراءات الهجرة والإقامة وشؤون الأجانب في إسبانيا.", meta: "استشارة ومرافقة" },
+        { id: "hs1", tag: "الهجرة والأجانب • Extranjería", title: "استشارات في شؤون الأجانب", desc: "استشارات في شؤون الأجانب وكل ما يخص المهاجرين والأمور القانونية في إسبانيا.", meta: "استشارات قانونية" },
         { id: "hs2", tag: "العمل وتسوية الأوضاع", title: "العمل وتسوية الأوضاع القانونية في إسبانيا", desc: "إرشاد ومساعدة في فهم مسارات العمل وتسوية الأوضاع وتجهيز الملفات الإدارية بوضوح.", meta: "متابعة وإرشاد" },
         { id: "hs3", tag: "مرافقة إدارية", title: "خدمات ومرافقة إدارية في مورسيا وإسبانيا", desc: "مرافقة عملية ودعم إداري للجالية والمقيمين لتجاوز التعقيدات اليومية بهدوء وثقة.", meta: "مرافقة شخصية" }
       ],
@@ -1154,7 +1154,7 @@
             <input id="sbDate" type="date" required />
           </div>
           <div class="sb-f">
-            <label for="sbPayMethod">طريقة الدفع (25€) *</label>
+            <label for="sbPayMethod" id="sbPayMethodLabel">طريقة الدفع *</label>
             <select id="sbPayMethod" onchange="renderPaymentDetails()">
               <option value="PayPal">PayPal</option>
               <option value="تحويل بنكي">تحويل بنكي</option>
@@ -1183,8 +1183,11 @@
 
         window.openServiceBooking = function(name){
           selectedService = (name || "خدمة").trim();
+          window.selectedServicePrice = selectedService.includes("مورسيا") ? "50€" : "25€";
           const el = document.getElementById("sbServiceInfo");
-          if (el) el.textContent = "الخدمة: " + selectedService + " | السعر: 25€";
+          if (el) el.textContent = "الخدمة: " + selectedService + " | السعر: " + window.selectedServicePrice;
+          const lbl = document.getElementById("sbPayMethodLabel");
+          if (lbl) lbl.textContent = "طريقة الدفع (" + window.selectedServicePrice + ") *";
           const err = document.getElementById("sbError");
           if (err) err.textContent = "";
           renderPaymentDetails();
@@ -1209,11 +1212,11 @@
             ? '<span>' + cfg.bank + '</span>'
             : 'أضف بيانات التحويل البنكي من لوحة التحكم';
           if (method === "PayPal") {
-            box.innerHTML = '<div style="margin-bottom:6px"><strong>السعر: 25€</strong> — طريقة الدفع: <strong>PayPal</strong></div>'
+            box.innerHTML = '<div style="margin-bottom:6px"><strong>السعر: ' + (window.selectedServicePrice || '25€') + '</strong> — طريقة الدفع: <strong>PayPal</strong></div>'
               + '<div><strong>PayPal:</strong> ' + paypalVal + '</div>'
               + '<div style="margin-top:4px;font-size:.83rem;color:#475569"><strong>تحويل بنكي:</strong> ' + bankVal + '</div>';
           } else {
-            box.innerHTML = '<div style="margin-bottom:6px"><strong>السعر: 25€</strong> — طريقة الدفع: <strong>تحويل بنكي</strong></div>'
+            box.innerHTML = '<div style="margin-bottom:6px"><strong>السعر: ' + (window.selectedServicePrice || '25€') + '</strong> — طريقة الدفع: <strong>تحويل بنكي</strong></div>'
               + '<div><strong>تحويل بنكي:</strong> ' + bankVal + '</div>'
               + '<div style="margin-top:4px;font-size:.83rem;color:#475569"><strong>PayPal:</strong> ' + paypalVal + '</div>';
           }
@@ -1260,7 +1263,7 @@
           const txt = [
             "مرحباً حفيظة، طلب حجز خدمة:",
             "• الخدمة: " + selectedService,
-            "• السعر: 25€",
+            "• السعر: " + (window.selectedServicePrice || "25€"),
             "• الاسم واللقب: " + fullName,
             "• اليوم المطلوب: " + day,
             "• طريقة الدفع: " + method,
