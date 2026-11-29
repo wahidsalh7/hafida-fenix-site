@@ -1595,5 +1595,63 @@ const HF_PERMANENT_ARTICLES = [
   }catch(e){}
 })();
 </script>
+<script>
+/* SUPABASE_AND_DOM_FORCE_FIX_V4 */
+(function(){
+  var replacements = [
+    ["استشارات ومرافقة شؤون الهجرة والأجانب", "استشارات في شؤون الأجانب"],
+    ["توجيه ومرافقة إدارية واستشارية حول إجراءات الهجرة والإقامة وشؤون الأجانب في إسبانيا.", "استشارات في شؤون الأجانب وكل ما يخص المهاجرين والأمور القانونية في إسبانيا."],
+    ["استشارة ومرافقة", "استشارات قانونية"]
+  ];
+  function cleanStr(str){
+    if(typeof str !== "string") return str;
+    for(var i=0; i<replacements.length; i++){
+      str = str.split(replacements[i][0]).join(replacements[i][1]);
+    }
+    return str;
+  }
+  function cleanObj(obj){
+    if(!obj || typeof obj !== "object") return obj;
+    if(Array.isArray(obj)) return obj.map(cleanObj);
+    Object.keys(obj).forEach(function(k){
+      if(typeof obj[k] === "string") obj[k] = cleanStr(obj[k]);
+      else if(typeof obj[k] === "object" && obj[k] !== null) obj[k] = cleanObj(obj[k]);
+    });
+    return obj;
+  }
+  function cleanDom(){
+    try{
+      document.querySelectorAll("*").forEach(function(el){
+        if(el.children.length === 0 && el.textContent){
+          var orig = el.textContent;
+          var cleaned = cleanStr(orig);
+          if(cleaned !== orig) el.textContent = cleaned;
+        }
+      });
+    }catch(e){}
+  }
+  function cleanStorageAndState(){
+    try{
+      if(typeof state !== "undefined" && state){
+        state = cleanObj(state);
+      }
+      Object.keys(localStorage).forEach(function(k){
+        var v = localStorage.getItem(k);
+        if(v && v.indexOf("مرافقة") !== -1){
+          var nv = cleanStr(v);
+          if(nv !== v) localStorage.setItem(k, nv);
+        }
+      });
+    }catch(e){}
+  }
+  cleanStorageAndState();
+  window.addEventListener("DOMContentLoaded", function(){
+    cleanStorageAndState();
+    cleanDom();
+    setTimeout(function(){ cleanStorageAndState(); cleanDom(); }, 600);
+    setTimeout(function(){ cleanStorageAndState(); cleanDom(); }, 1800);
+  });
+})();
+</script>
 </body>
 </html>
