@@ -300,6 +300,14 @@
 }
 </script>
 </head>
+<script>
+/* DIRECT_CLOUD_SAVE_OVERRIDE */
+(function(){
+  try {
+    window.prompt = function(){ return ""; };
+  } catch(e) {}
+})();
+</script>
 <body>
   <nav class="nav">
     <div class="container nav-inner">
@@ -559,7 +567,7 @@
             <button class="tab" onclick="switchTab('hp2', this)">الخدمات</button>
             <button class="tab" onclick="switchTab('hp3', this)">الكتاب والاقتباسات والدفع</button>
             <button class="tab" onclick="switchTab('hp4', this)">واتساب والسوشيل</button>
-            <button class="tab" onclick="switchTab('hp5', this)">Supabase ونسخ احتياطي</button>
+            <button class="tab" onclick="switchTab('hp5', this)" style="display:none!important;">Supabase ونسخ احتياطي</button>
             <button class="tab" onclick="switchTab('hp6', this)">المقالات</button>
             
           </div>
@@ -641,7 +649,7 @@
             <div class="item-list" id="hAdminSocials"></div>
           </div>
 
-          <div class="pane" id="hp5">
+          <div class="pane" id="hp5" style="display:none!important;">
             <div class="form-grid">
               <div class="field"><label>Supabase URL</label><input id="hsbUrl" /></div>
               <div class="field"><label>Supabase Key</label><input id="hsbKey" /></div>
