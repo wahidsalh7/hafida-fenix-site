@@ -1553,5 +1553,39 @@ const HF_PERMANENT_ARTICLES = [
   });
 })();
 </script>
+<script>
+/* HS1_AUTO_FIX_V3 */
+(function(){
+  try{
+    if(!localStorage.getItem("hs1_v3_done")){
+      Object.keys(localStorage).forEach(function(k){
+        var v = localStorage.getItem(k);
+        if(v && v.indexOf("استشارات ومرافقة") !== -1){
+          v = v.split("استشارات ومرافقة شؤون الهجرة والأجانب").join("استشارات في شؤون الأجانب")
+               .split("توجيه ومرافقة إدارية واستشارية حول إجراءات الهجرة والإقامة وشؤون الأجانب في إسبانيا.").join("استشارات في شؤون الأجانب وكل ما يخص المهاجرين والأمور القانونية في إسبانيا.")
+               .split("استشارة ومرافقة").join("استشارات قانونية");
+          localStorage.setItem(k, v);
+        }
+      });
+      localStorage.setItem("hs1_v3_done", "1");
+    }
+    window.addEventListener("DOMContentLoaded", function(){
+      document.querySelectorAll("*").forEach(function(el){
+        if(el.children.length === 0 && el.textContent){
+          if(el.textContent.indexOf("استشارات ومرافقة شؤون الهجرة والأجانب") !== -1){
+            el.textContent = el.textContent.split("استشارات ومرافقة شؤون الهجرة والأجانب").join("استشارات في شؤون الأجانب");
+          }
+          if(el.textContent.indexOf("توجيه ومرافقة إدارية واستشارية حول إجراءات الهجرة والإقامة وشؤون الأجانب في إسبانيا.") !== -1){
+            el.textContent = el.textContent.split("توجيه ومرافقة إدارية واستشارية حول إجراءات الهجرة والإقامة وشؤون الأجانب في إسبانيا.").join("استشارات في شؤون الأجانب وكل ما يخص المهاجرين والأمور القانونية في إسبانيا.");
+          }
+          if(el.textContent.trim() === "استشارة ومرافقة"){
+            el.textContent = "استشارات قانونية";
+          }
+        }
+      });
+    });
+  }catch(e){}
+})();
+</script>
 </body>
 </html>
