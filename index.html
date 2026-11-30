@@ -1675,5 +1675,96 @@ const HF_PERMANENT_ARTICLES = [
   });
 })();
 </script>
+
+<script id="cloud-config-hafida-main">
+window.SUPABASE_CONFIG = window.SUPABASE_CONFIG || {
+  url: "https://wzqtknhakarrsthodybq.supabase.co",
+  anonKey: "sb_publishable_G7AzsYBvaGEFEHUugx-GSw_j9eqguYj",
+  table: "site_state",
+  bucket: "site-media",
+  docId: "hafida-main"
+};
+</script>
+
+<script id="cloud-sync-engine">
+(function() {
+  const cfg = window.SUPABASE_CONFIG;
+  if (!cfg || !cfg.url || !cfg.anonKey) return;
+  const docId = cfg.docId || "main";
+  const restBase = cfg.url.replace(/\/+$/, "") + "/rest/v1/" + cfg.table;
+  const headers = {
+    "apikey": cfg.anonKey,
+    "Authorization": "Bearer " + cfg.anonKey,
+    "Content-Type": "application/json"
+  };
+
+  function rerunRender() {
+    if (typeof renderSite === "function") renderSite();
+    else if (typeof renderAll === "function") renderAll();
+    else if (typeof render === "function") render();
+  }
+
+  window.cloudSaveState = async function(payloadObj) {
+    try {
+      const res = await fetch(restBase + "?on_conflict=id", {
+        method: "POST",
+        headers: Object.assign({}, headers, { "Prefer": "resolution=merge-duplicates,return=representation" }),
+        body: JSON.stringify({ id: docId, data: payloadObj, updated_at: new Date().toISOString() })
+      });
+      return res.ok;
+    } catch (e) { return false; }
+  };
+
+  window.cloudLoadState = async function() {
+    try {
+      const res = await fetch(restBase + "?id=eq." + encodeURIComponent(docId) + "&select=data,updated_at", {
+        method: "GET",
+        headers
+      });
+      if (!res.ok) return null;
+      const rows = await res.json();
+      return (rows && rows[0] && rows[0].data) ? rows[0].data : null;
+    } catch (e) { return null; }
+  };
+
+  const origSetItem = localStorage.setItem.bind(localStorage);
+  let syncingFromCloud = false;
+  let saveTimer = null;
+
+  localStorage.setItem = function(k, v) {
+    origSetItem(k, v);
+    if (!syncingFromCloud && !/supabase|token|auth/i.test(k)) {
+      clearTimeout(saveTimer);
+      saveTimer = setTimeout(() => {
+        const snapshot = {};
+        Object.keys(localStorage).forEach(key => {
+          if (!/supabase|token|auth/i.test(key)) snapshot[key] = localStorage.getItem(key);
+        });
+        window.cloudSaveState({ allKeys: snapshot, lastKey: k });
+      }, 300);
+    }
+  };
+
+  async function syncFromCloud() {
+    const cloudData = await window.cloudLoadState();
+    if (cloudData && cloudData.allKeys && typeof cloudData.allKeys === "object") {
+      syncingFromCloud = true;
+      Object.keys(cloudData.allKeys).forEach(k => {
+        if (!/supabase|token|auth/i.test(k)) origSetItem(k, cloudData.allKeys[k]);
+      });
+      syncingFromCloud = false;
+      rerunRender();
+    }
+  }
+
+  window.syncStateFromCloudOnce = syncFromCloud;
+  if (document.readyState === "loading") {
+    window.addEventListener("DOMContentLoaded", syncFromCloud);
+  } else {
+    syncFromCloud();
+  }
+})();
+</script>
+
 </body>
 </html>
